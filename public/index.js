@@ -56,11 +56,12 @@ window.__dbotApiBridgeFetch = async (path, options = {}) => {
 	if (token) forwardedHeaders.set("X-DBot-Token", token);
 	if (options.body != null)
 		forwardedHeaders.set("Content-Type", "application/json");
+	const body = options.body == null ? undefined : String(options.body);
 
 	return fetch("/dbot-api" + path, {
 		method: options.method || "GET",
 		headers: forwardedHeaders,
-		body: options.body,
+		body,
 		cache: "no-store",
 	});
 };

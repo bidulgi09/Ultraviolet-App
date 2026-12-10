@@ -75,7 +75,7 @@ app.use(
 						? { "Content-Type": "application/json" }
 						: {}),
 				},
-				body: req.method === "POST" ? req.body : undefined,
+				body: req.method === "POST" ? req.body.toString("utf8") : undefined,
 				redirect: "manual",
 				signal: AbortSignal.timeout(40_000),
 			});
