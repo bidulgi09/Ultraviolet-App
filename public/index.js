@@ -68,28 +68,32 @@ window.__dbotApiBridgeFetch = async (path, options = {}) => {
 
 form.addEventListener("submit", async (event) => {
 	event.preventDefault();
+	error.textContent = "";
+	errorCode.textContent = "";
+	const frame = document.getElementById("uv-frame");
+	frame.style.display = "none";
 
 	try {
 		await registerSW();
+
+		const url = search(address.value, searchEngine.value);
+		const wispUrl =
+			(location.protocol === "https:" ? "wss" : "ws") +
+			"://" +
+			location.host +
+			"/wisp/";
+
+		if ((await connection.getTransport()) !== "/epoxy/index.mjs") {
+			await connection.setTransport("/epoxy/index.mjs", [
+				{ wisp: wispUrl },
+			]);
+		}
+
+		frame.src = __uv$config.prefix + __uv$config.encodeUrl(url);
+		frame.style.display = "block";
 	} catch (err) {
-		error.textContent = "Failed to register service worker.";
-		errorCode.textContent = err.toString();
-		throw err;
+		frame.style.display = "none";
+		error.textContent = "Failed to open the requested site.";
+		errorCode.textContent = err?.stack || err?.toString() || String(err);
 	}
-
-	const url = search(address.value, searchEngine.value);
-
-	let frame = document.getElementById("uv-frame");
-	frame.style.display = "block";
-	let wispUrl =
-		(location.protocol === "https:" ? "wss" : "ws") +
-		"://" +
-		location.host +
-		"/wisp/";
-	if ((await connection.getTransport()) !== "/epoxy/index.mjs") {
-		await connection.setTransport("/epoxy/index.mjs", [
-			{ wisp: wispUrl },
-		]);
-	}
-	frame.src = __uv$config.prefix + __uv$config.encodeUrl(url);
 });
