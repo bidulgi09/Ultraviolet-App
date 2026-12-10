@@ -19,6 +19,16 @@ Additional information such as [customizing your frontend](https://github.com/ti
 
 Support and updates can be found in our [Discord Server](discord.gg/unblock).
 
+### DBot message viewer API bridge
+
+When the DBot viewer is opened inside Ultraviolet, its page requests are handled by the browser-side proxy. To send DBot viewer API requests directly to a DBot HTTPS endpoint, configure a fixed upstream origin when starting this app:
+
+```sh
+DBOT_API_ORIGIN=https://<your-dbot-funnel-host>.ts.net npm start
+```
+
+The app exposes a same-origin `/dbot-api` bridge for the DBot viewer. It forwards only the viewer's read endpoints and `POST /message/send`, and requires the `X-DBot-Token` header. The upstream must be reachable from the Ultraviolet server. Do not deploy this bridge on an Ultraviolet instance you do not control; the instance handles the access token and chat API traffic.
+
 > [!IMPORTANT]  
 > Until deployed on a domain with a valid SSL certificate, Firefox will not be able to load the site. Use chromium for testing on localhost
 
