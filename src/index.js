@@ -80,8 +80,20 @@ app.use(
 				signal: AbortSignal.timeout(40_000),
 			});
 			const contentType = upstream.headers.get("content-type");
+			const body = Buffer.from(await upstream.arrayBuffer());
+			if (body.length === 0) {
+				console.error(
+					`DBot API returned an empty response for ${req.method} ${target.pathname} (HTTP ${upstream.status})`,
+				);
+				res.status(502).json({
+					ok: false,
+					error: "dbot_empty_response",
+					upstreamStatus: upstream.status,
+				});
+				return;
+			}
 			if (contentType) res.setHeader("Content-Type", contentType);
-			res.status(upstream.status).send(Buffer.from(await upstream.arrayBuffer()));
+			res.status(upstream.status).send(body);
 		} catch (error) {
 			console.error("DBot API upstream request failed:", error.message);
 			res.status(502).json({ ok: false, error: "dbot_upstream_failed" });
