@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { hostname } from "node:os";
 import { createServer } from "node:http";
@@ -9,6 +10,8 @@ import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
 import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
 
 const app = express();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const dbotApiOrigin = process.env.DBOT_API_ORIGIN;
 let dbotApiBase = null;
@@ -102,7 +105,7 @@ app.use(
 );
 
 // Load our publicPath first and prioritize it over UV.
-app.use(express.static("./public"));
+app.use(express.static(join(__dirname, "../public")));
 // Load vendor files last.
 // The vendor's uv.config.js won't conflict with our uv.config.js inside the publicPath directory.
 app.use("/uv/", express.static(uvPath));
@@ -111,8 +114,8 @@ app.use("/baremux/", express.static(baremuxPath));
 
 // Error for everything else
 app.use((req, res) => {
-	res.status(404);
-	res.sendFile("./public/404.html");
+    res.status(404);
+    res.sendFile(join(__dirname, "../public/404.html"));
 });
 
 const server = createServer();
